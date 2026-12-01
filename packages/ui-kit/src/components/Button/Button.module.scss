@@ -1,0 +1,108 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vx-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--vx-radius-sm);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:focus-visible {
+    outline: 3px solid var(--vx-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.md {
+  min-height: 40px;
+  padding: 0 var(--vx-space-4);
+  font-size: 0.95rem;
+}
+
+.sm {
+  min-height: 32px;
+  padding: 0 var(--vx-space-3);
+  font-size: 0.85rem;
+}
+
+.primary {
+  background: var(--vx-primary);
+  color: var(--vx-primary-contrast);
+
+  &:hover:not(:disabled) {
+    background: var(--vx-primary-hover);
+  }
+}
+
+.secondary {
+  background: var(--vx-surface);
+  border-color: var(--vx-border);
+  color: var(--vx-text);
+
+  &:hover:not(:disabled) {
+    background: var(--vx-surface-2);
+  }
+}
+
+.danger {
+  background: var(--vx-danger);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--vx-danger-hover);
+  }
+}
+
+.ghost {
+  background: transparent;
+  color: var(--vx-primary);
+
+  &:hover:not(:disabled) {
+    background: var(--vx-surface-2);
+  }
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.icon {
+  display: inline-flex;
+  font-size: 1.1em;
+}
+
+.spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+}

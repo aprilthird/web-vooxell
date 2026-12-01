@@ -1,0 +1,49 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: var(--vx-space-3);
+}
+
+.track {
+  flex: 1;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--vx-surface-2);
+  border: 1px solid var(--vx-border);
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+.info {
+  background: var(--vx-primary);
+}
+
+.success {
+  background: var(--vx-tone-success-fg);
+}
+
+.warning {
+  background: var(--vx-tone-warning-fg);
+}
+
+.danger {
+  background: var(--vx-danger);
+}
+
+.value {
+  min-width: 3.5ch;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}

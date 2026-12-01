@@ -1,0 +1,65 @@
+// Tokens de diseño expuestos como CSS custom properties: la app los reutiliza.
+:root {
+  --vx-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --vx-radius-sm: 6px;
+  --vx-radius: 10px;
+  --vx-space-1: 4px;
+  --vx-space-2: 8px;
+  --vx-space-3: 12px;
+  --vx-space-4: 16px;
+  --vx-space-6: 24px;
+
+  --vx-bg: #f6f7fb;
+  --vx-surface: #ffffff;
+  --vx-surface-2: #f1f3f8;
+  --vx-border: #d9dde7;
+  --vx-text: #18202f;
+  --vx-text-muted: #5b6477;
+  --vx-focus: #2b59ff;
+
+  --vx-primary: #2348d8;
+  --vx-primary-hover: #1b39ad;
+  --vx-primary-contrast: #ffffff;
+  --vx-danger: #c42b2b;
+  --vx-danger-hover: #9e2020;
+
+  --vx-tone-neutral-bg: #eceff4;
+  --vx-tone-neutral-fg: #3d4657;
+  --vx-tone-info-bg: #e3ebff;
+  --vx-tone-info-fg: #1e3fb8;
+  --vx-tone-success-bg: #dff5e7;
+  --vx-tone-success-fg: #176b3a;
+  --vx-tone-warning-bg: #fff1d6;
+  --vx-tone-warning-fg: #8a5300;
+  --vx-tone-danger-bg: #fde4e4;
+  --vx-tone-danger-fg: #a11f1f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --vx-bg: #11141b;
+    --vx-surface: #191d27;
+    --vx-surface-2: #222736;
+    --vx-border: #323a4d;
+    --vx-text: #e8ebf2;
+    --vx-text-muted: #a3abbd;
+    --vx-focus: #7d9bff;
+
+    --vx-primary: #5b7cff;
+    --vx-primary-hover: #7d97ff;
+    --vx-primary-contrast: #0c1020;
+    --vx-danger: #ff6b6b;
+    --vx-danger-hover: #ff8f8f;
+
+    --vx-tone-neutral-bg: #2a3040;
+    --vx-tone-neutral-fg: #c7cdda;
+    --vx-tone-info-bg: #1d2b5c;
+    --vx-tone-info-fg: #aec0ff;
+    --vx-tone-success-bg: #143823;
+    --vx-tone-success-fg: #8fe0ad;
+    --vx-tone-warning-bg: #3d2c0c;
+    --vx-tone-warning-fg: #ffcf7a;
+    --vx-tone-danger-bg: #44191b;
+    --vx-tone-danger-fg: #ffaaaa;
+  }
+}

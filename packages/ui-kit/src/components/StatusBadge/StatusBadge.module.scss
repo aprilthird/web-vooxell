@@ -1,0 +1,63 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.pulse {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+.neutral {
+  background: var(--vx-tone-neutral-bg);
+  color: var(--vx-tone-neutral-fg);
+}
+
+.info {
+  background: var(--vx-tone-info-bg);
+  color: var(--vx-tone-info-fg);
+}
+
+.success {
+  background: var(--vx-tone-success-bg);
+  color: var(--vx-tone-success-fg);
+}
+
+.warning {
+  background: var(--vx-tone-warning-bg);
+  color: var(--vx-tone-warning-fg);
+}
+
+.danger {
+  background: var(--vx-tone-danger-bg);
+  color: var(--vx-tone-danger-fg);
+}
