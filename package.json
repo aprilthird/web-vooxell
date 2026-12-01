@@ -1,0 +1,32 @@
+{
+  "name": "web-vooxell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gestión de promociones y recálculo de precios (prueba técnica)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build:kit": "npm run build --workspace @vooxell/ui-kit",
+    "dev": "npm run build:kit && npm run dev --workspace @vooxell/web",
+    "build": "npm run build:kit && npm run build --workspace @vooxell/web",
+    "build:qa": "npm run build:kit && npm run build:qa --workspace @vooxell/web",
+    "start": "npm run start --workspace @vooxell/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run build:kit && npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d db db-init",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d db db-init",
+    "kit:pack": "npm pack --workspace @vooxell/ui-kit --pack-destination ./dist-packages"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}

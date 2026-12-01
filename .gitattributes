@@ -1,0 +1,6 @@
+# Normaliza finales de línea: los scripts .sh corren dentro de contenedores Linux
+* text=auto eol=lf
+*.sh text eol=lf
+*.sql text eol=lf
+*.png binary
+*.ico binary
