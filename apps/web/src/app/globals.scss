@@ -1,0 +1,76 @@
+// Estilos globales mínimos. Los tokens (--vx-*) vienen del kit: @vooxell/ui-kit/styles.css
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--vx-bg);
+  color: var(--vx-text);
+  font-family: var(--vx-font);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0;
+}
+
+a {
+  color: var(--vx-primary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--vx-focus);
+  outline-offset: 2px;
+}
+
+// Ocultar visualmente pero mantener para lectores de pantalla
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Enlace "saltar al contenido": visible sólo al recibir foco con teclado
+.saltar-contenido {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 100;
+  padding: 8px 16px;
+  border-radius: var(--vx-radius-sm);
+  background: var(--vx-primary);
+  color: var(--vx-primary-contrast);
+  font-weight: 700;
+
+  &:focus {
+    top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

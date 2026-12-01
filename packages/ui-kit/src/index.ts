@@ -1,7 +1,12 @@
 import './styles/tokens.scss';
 
 export { Button, buttonClassName } from './components/Button/Button';
-export type { ButtonProps, ButtonSize, ButtonVariant, ButtonStyleOptions } from './components/Button/Button';
+export type {
+  ButtonProps,
+  ButtonSize,
+  ButtonVariant,
+  ButtonStyleOptions,
+} from './components/Button/Button';
 
 export { StatusBadge } from './components/StatusBadge/StatusBadge';
 export type { StatusBadgeProps, StatusTone } from './components/StatusBadge/StatusBadge';

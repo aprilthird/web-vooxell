@@ -1,0 +1,23 @@
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--vx-space-4);
+  margin-bottom: var(--vx-space-6);
+}
+
+.titulo {
+  font-size: 1.75rem;
+}
+
+.descripcion {
+  margin: var(--vx-space-1) 0 0;
+  color: var(--vx-text-muted);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vx-space-2);
+}

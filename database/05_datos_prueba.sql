@@ -105,7 +105,7 @@ DECLARE @i INT = 1,
 -- La tabla variable descarta el result set que devuelve el procedimiento.
 DECLARE @descartar TABLE (
     id INT, codigo VARCHAR(30), nombre NVARCHAR(120), categoria_id INT, categoria_nombre NVARCHAR(80),
-    tipo VARCHAR(20), parametros NVARCHAR(MAX), vigente_desde DATE, vigente_hasta DATE, activo BIT,
+    tipo VARCHAR(20), parametros NVARCHAR(MAX), producto_nombre NVARCHAR(150), vigente_desde DATE, vigente_hasta DATE, activo BIT,
     version BINARY(8), creado_en DATETIME2(3), actualizado_por NVARCHAR(100), actualizado_en DATETIME2(3),
     vigencia VARCHAR(10));
 

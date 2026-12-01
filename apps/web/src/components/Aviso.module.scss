@@ -1,0 +1,41 @@
+.aviso {
+  display: flex;
+  gap: var(--vx-space-3);
+  padding: var(--vx-space-3) var(--vx-space-4);
+  border: 1px solid currentColor;
+  border-radius: var(--vx-radius);
+
+  p {
+    margin: 0;
+  }
+}
+
+.icono {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 1.25rem;
+}
+
+.titulo {
+  font-weight: 700;
+}
+
+.exito {
+  background: var(--vx-tone-success-bg);
+  color: var(--vx-tone-success-fg);
+}
+
+.error {
+  background: var(--vx-tone-danger-bg);
+  color: var(--vx-tone-danger-fg);
+}
+
+.advertencia {
+  background: var(--vx-tone-warning-bg);
+  color: var(--vx-tone-warning-fg);
+}
+
+.info {
+  background: var(--vx-tone-info-bg);
+  color: var(--vx-tone-info-fg);
+}

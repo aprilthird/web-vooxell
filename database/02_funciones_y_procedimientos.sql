@@ -105,11 +105,15 @@ BEGIN
                 c.nombre                 AS categoria,
                 p.tipo,
                 JSON_QUERY(p.parametros) AS parametros,
+                pr.nombre                AS producto,
                 p.vigente_desde,
                 p.vigente_hasta,
                 p.activo
         FROM dbo.promocion AS p
         INNER JOIN dbo.categoria AS c ON c.id = p.categoria_id
+        LEFT JOIN dbo.producto AS pr
+               ON p.tipo = 'DOS_POR_UNO'
+              AND pr.id = TRY_CAST(JSON_VALUE(p.parametros, '$.productoId') AS INT)
         WHERE p.id = @id
         FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES
     );
@@ -184,13 +188,17 @@ BEGIN
     SET @hoy = COALESCE(@hoy, CAST(SYSDATETIME() AS DATE));
 
     SELECT  p.id, p.codigo, p.nombre, p.categoria_id, c.nombre AS categoria_nombre,
-            p.tipo, p.parametros, p.vigente_desde, p.vigente_hasta, p.activo,
+            p.tipo, p.parametros, pr.nombre AS producto_nombre,
+            p.vigente_desde, p.vigente_hasta, p.activo,
             p.version, p.creado_en, p.actualizado_por, p.actualizado_en,
             CASE WHEN @hoy < p.vigente_desde THEN 'PROXIMA'
                  WHEN @hoy > p.vigente_hasta THEN 'VENCIDA'
                  ELSE 'VIGENTE' END AS vigencia
     FROM dbo.promocion AS p
     INNER JOIN dbo.categoria AS c ON c.id = p.categoria_id
+    LEFT JOIN dbo.producto AS pr
+           ON p.tipo = 'DOS_POR_UNO'
+          AND pr.id = TRY_CAST(JSON_VALUE(p.parametros, '$.productoId') AS INT)
     WHERE p.id = @id;
 END
 GO
@@ -227,7 +235,8 @@ BEGIN
     OPTION (RECOMPILE);
 
     SELECT  p.id, p.codigo, p.nombre, p.categoria_id, c.nombre AS categoria_nombre,
-            p.tipo, p.parametros, p.vigente_desde, p.vigente_hasta, p.activo,
+            p.tipo, p.parametros, pr.nombre AS producto_nombre,
+            p.vigente_desde, p.vigente_hasta, p.activo,
             p.version, p.creado_en, p.actualizado_por, p.actualizado_en,
             CASE WHEN @hoy < p.vigente_desde THEN 'PROXIMA'
                  WHEN @hoy > p.vigente_hasta THEN 'VENCIDA'
@@ -235,6 +244,9 @@ BEGIN
     FROM dbo.fn_promocion_filtrar(@categoria_id, @tipo, @activo, @vigencia, @patron, @hoy) AS f
     INNER JOIN dbo.promocion AS p ON p.id = f.id
     INNER JOIN dbo.categoria AS c ON c.id = p.categoria_id
+    LEFT JOIN dbo.producto AS pr
+           ON p.tipo = 'DOS_POR_UNO'
+          AND pr.id = TRY_CAST(JSON_VALUE(p.parametros, '$.productoId') AS INT)
     ORDER BY p.actualizado_en DESC, p.id DESC
     OFFSET (@pagina - 1) * @tamano_pagina ROWS
     FETCH NEXT @tamano_pagina ROWS ONLY
