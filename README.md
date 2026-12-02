@@ -14,14 +14,14 @@ web-vooxell/
 
 ## Entorno usado
 
-| Herramienta    | Versión                                                              |
-| -------------- | -------------------------------------------------------------------- |
-| Sistema        | Windows 10 Pro 22H2 (build 19045), x64                               |
-| Node.js        | 22.17.1 (requiere >= 22.12)                                          |
-| npm            | 11.6.0                                                               |
-| SQL Server     | 2022 Developer (imagen `mcr.microsoft.com/mssql/server:2022-latest`) |
-| Docker Desktop | 28.3.2 / Compose v2.38.2                                             |
-| Next.js        | 16.4.6 · React 19.3.1 · TypeScript 5.9 (strict)                      |
+| Herramienta    | Versión                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| Sistema        | Windows 10 Pro 22H2 (build 19045), x64                                                     |
+| Node.js        | 22.17.1 (requiere >= 22.12)                                                                |
+| npm            | 11.6.0                                                                                     |
+| SQL Server     | 2022 Developer RTM-CU28 (16.0.4325.4), imagen `mcr.microsoft.com/mssql/server:2022-latest` |
+| Docker Desktop | 28.3.2 / Compose v2.38.2                                                                   |
+| Next.js        | 16.4.6 · React 19.3.1 · TypeScript 5.9 (strict)                                            |
 
 ---
 
@@ -71,15 +71,16 @@ re-ejecutar sin duplicar datos.
 
 ### Scripts útiles
 
-| Comando                      | Qué hace                                                    |
-| ---------------------------- | ----------------------------------------------------------- |
-| `npm run dev`                | Compila el kit y levanta Next en desarrollo                 |
-| `npm run build` / `build:qa` | Build de producción (ambiente `local` o `qa`)               |
-| `npm test`                   | Tests (Vitest) del kit y de la app                          |
-| `npm run lint` / `typecheck` | ESLint (flat config) y TypeScript en todos los workspaces   |
-| `npm run format`             | Prettier                                                    |
-| `npm run db:reset`           | Borra el volumen y recrea la BD desde los scripts           |
-| `npm run kit:pack`           | Genera el `.tgz` del kit con `npm pack` en `dist-packages/` |
+| Comando                      | Qué hace                                                     |
+| ---------------------------- | ------------------------------------------------------------ |
+| `npm run dev`                | Compila el kit y levanta Next en desarrollo                  |
+| `npm run build` / `build:qa` | Build de producción (ambiente `local` o `qa`)                |
+| `npm test`                   | Tests (Vitest) del kit y de la app                           |
+| `npm run test:e2e`           | Pruebas end-to-end con Playwright (requiere la BD levantada) |
+| `npm run lint` / `typecheck` | ESLint (flat config) y TypeScript en todos los workspaces    |
+| `npm run format`             | Prettier                                                     |
+| `npm run db:reset`           | Borra el volumen y recrea la BD desde los scripts            |
+| `npm run kit:pack`           | Genera el `.tgz` del kit con `npm pack` en `dist-packages/`  |
 
 ### Variables de entorno
 
@@ -103,7 +104,7 @@ auditoría (no hay autenticación). Para probar el recálculo más rápido puede
 | Monitoreo casi en tiempo real, bloqueo de ejecuciones simultáneas, historial     | `GET /api/recalculo/[id]/eventos` (SSE) · `UX_recalculo_una_activa` · `recalculo/page.tsx`         |
 | Kit como paquete aparte                                                          | `packages/ui-kit` (Button, StatusBadge, DataTable genérico, ProgressBar, iconos SVGR)              |
 | Seguridad, accesibilidad, standalone y ambientes                                 | ver "Decisiones técnicas"                                                                          |
-| Extras                                                                           | Vitest (kit + app) · Dockerfile + compose de un comando · SVGR                                     |
+| Extras                                                                           | Vitest (kit + app) · Playwright e2e · Dockerfile + compose de un comando · SVGR                    |
 
 ---
 
@@ -222,8 +223,8 @@ campo.
 
 ## Qué quedó pendiente
 
-- Pruebas end-to-end con Playwright (flujo completo, conflicto con dos pestañas) y pruebas de
-  integración de los SP con un SQL Server efímero (tSQLt o Testcontainers).
+- Pruebas de integración de los SP con un SQL Server efímero (tSQLt o Testcontainers) y
+  e2e del camino de error del recálculo (hoy cubierto por tests unitarios del simulador).
 - Storybook para el kit (opcional en la consigna).
 - El recálculo es simulado: no aplica las promociones sobre los precios reales.
 - Eliminación/desactivación masiva y orden configurable de columnas en el listado.
@@ -246,3 +247,19 @@ campo.
 Usé **Claude Code (Anthropic)** como asistente para generar el esqueleto, escribir código,
 revisar y documentar. Revisé, ejecuté y validé todas las partes y puedo explicarlas y
 modificarlas.
+
+## Pruebas
+
+- **Unitarias (Vitest, 31):** componentes del kit, esquema zod (reglas por tipo y fechas),
+  simulador del recálculo (OK, fallo, interrupción, duración y tasa de fallos ~20%), filtros
+  de URL, diff del historial y formato determinista de fechas.
+- **End-to-end (Playwright, 6):** filtros del listado, validación del formulario y cambio de
+  parámetros por tipo, creación con registro en el historial, **conflicto de concurrencia
+  con dos usuarios simultáneos**, recálculo completo (botón deshabilitado, 409 en paralelo,
+  progreso, aria-live, historial) y uso con teclado (saltar contenido, diálogo con Esc).
+  Playwright levanta su propio servidor en el puerto 3100 con el recálculo acortado a 8 s.
+
+```bash
+npm test             # unitarias
+npm run test:e2e     # e2e (primera vez: cd apps/web && npx playwright install chromium)
+```
