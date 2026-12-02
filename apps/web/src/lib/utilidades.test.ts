@@ -3,7 +3,7 @@ import { paginasVisibles } from '@/components/Paginacion';
 import { textoAnuncio } from '@/app/recalculo/PanelRecalculo';
 import type { EjecucionRecalculo, SnapshotPromocion } from './dominio';
 import { construirQuery, parsearFiltros } from './filtros-promocion';
-import { formatearFecha, hoyEnZona } from './formato';
+import { formatearFecha, formatearFechaHora, hoyEnZona } from './formato';
 import { cambiosEntre } from './historial';
 
 describe('filtros de la URL', () => {
@@ -30,6 +30,12 @@ describe('paginasVisibles', () => {
 describe('formato de fechas', () => {
   it('formatea fechas de calendario sin corrimiento de zona horaria', () => {
     expect(formatearFecha('2026-01-01')).toBe('01-01-2026');
+  });
+
+  it('formatea fecha-hora de forma determinista en la zona indicada', () => {
+    expect(formatearFechaHora('2026-12-01T23:57:52.361Z', 'America/Santiago')).toBe(
+      '01-12-2026 20:57:52',
+    );
   });
 
   it('calcula "hoy" en la zona horaria configurada', () => {

@@ -55,6 +55,8 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: raizRepo,
   turbopack: { root: raizRepo },
   reactStrictMode: true,
+  // Next 16.4 genera AGENTS.md para asistentes de IA; no forma parte de la entrega.
+  agentRules: false,
   poweredByHeader: false,
   // Driver de SQL Server (tedious) se carga desde node_modules, no se empaqueta.
   serverExternalPackages: ['mssql'],

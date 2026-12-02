@@ -135,13 +135,14 @@ BEGIN
         ELSE CONCAT(N'{"precio":', 4990 + (@i % 8) * 2000, N'}')
     END;
 
-    -- Distribución de vigencias: ~50% vigentes, ~25% próximas, ~25% vencidas
-    IF @i % 4 IN (0, 1)
+    -- Distribución de vigencias (módulo 7, coprimo con los 4 tipos => todas las combinaciones
+    -- tipo x vigencia existen): ~57% vigentes, ~29% próximas, ~14% vencidas
+    IF @i % 7 IN (0, 1, 2, 3)
     BEGIN
         SET @desde = DATEADD(DAY, -((@i * 3) % 20) - 1, @hoy);
         SET @hasta = DATEADD(DAY, 5 + (@i * 5) % 40, @hoy);
     END
-    ELSE IF @i % 4 = 2
+    ELSE IF @i % 7 IN (4, 5)
     BEGIN
         SET @desde = DATEADD(DAY, 3 + (@i % 25), @hoy);
         SET @hasta = DATEADD(DAY, 20 + (@i % 25), @hoy);
@@ -179,7 +180,7 @@ WHILE @@FETCH_STATUS = 0
 BEGIN
     SELECT @version = version, @rec_codigo = codigo, @rec_nombre = nombre, @rec_categoria = categoria_id,
            @rec_tipo = tipo, @rec_parametros = parametros, @rec_desde = vigente_desde,
-           @rec_hasta = vigente_hasta, @rec_activo = activo
+           @rec_hasta = DATEADD(DAY, 7, vigente_hasta), @rec_activo = activo
     FROM dbo.promocion WHERE id = @id;
 
     SET @rec_parametros = CASE @rec_tipo
@@ -193,7 +194,7 @@ BEGIN
     EXEC dbo.usp_promocion_actualizar
          @id = @id, @version = @version, @codigo = @rec_codigo, @nombre = @rec_nombre,
          @categoria_id = @rec_categoria, @tipo = @rec_tipo, @parametros = @rec_parametros,
-         @vigente_desde = @rec_desde, @vigente_hasta = DATEADD(DAY, 7, @rec_hasta),
+         @vigente_desde = @rec_desde, @vigente_hasta = @rec_hasta,
          @activo = @rec_activo, @usuario = N'supervisora.ana@vooxell.test';
 
     FETCH NEXT FROM editar INTO @id;

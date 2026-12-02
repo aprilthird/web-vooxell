@@ -19,13 +19,28 @@ export function formatearFecha(isoFecha: string): string {
   return anio && mes && dia ? `${dia}-${mes}-${anio}` : isoFecha;
 }
 
-/** Fecha-hora en la zona horaria indicada (misma salida en servidor y cliente: sin hydration mismatch). */
+/**
+ * Fecha-hora "DD-MM-YYYY HH:mm:ss" en la zona horaria indicada.
+ * Se arma a mano con formatToParts porque `dateStyle`/`timeStyle` produce textos
+ * distintos en Node y en el navegador (versiones de ICU diferentes: espacios y
+ * separadores), lo que provoca errores de hidratación en componentes cliente.
+ */
 export function formatearFechaHora(iso: string, zonaHoraria: string): string {
-  return new Intl.DateTimeFormat(LOCALE, {
-    dateStyle: 'short',
-    timeStyle: 'medium',
-    timeZone: zonaHoraria,
-  }).format(new Date(iso));
+  const partes = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: zonaHoraria,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(new Date(iso))
+      .map((parte) => [parte.type, parte.value]),
+  );
+  return `${partes.day}-${partes.month}-${partes.year} ${partes.hour}:${partes.minute}:${partes.second}`;
 }
 
 /** Fecha de hoy (YYYY-MM-DD) en una zona horaria concreta. */

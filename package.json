@@ -24,7 +24,8 @@
     "db:up": "docker compose up -d db db-init",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d db db-init",
-    "kit:pack": "npm pack --workspace @vooxell/ui-kit --pack-destination ./dist-packages"
+    "kit:pack": "npm pack --workspace @vooxell/ui-kit --pack-destination ./dist-packages",
+    "test:e2e": "npm run build:kit && npm run test:e2e --workspace @vooxell/web"
   },
   "devDependencies": {
     "prettier": "^3.10.1"

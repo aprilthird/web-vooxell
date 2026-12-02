@@ -22,3 +22,7 @@ storybook-static/
 *.log
 .vscode/*
 !.vscode/extensions.json
+
+# playwright
+test-results/
+playwright-report/
