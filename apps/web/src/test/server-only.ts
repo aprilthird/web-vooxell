@@ -1,2 +1,2 @@
-// Sustituto vacío de 'server-only' para los tests (ver vitest.config.ts).
+// Empty stand-in for 'server-only' in tests (see vitest.config.mts).
 export {};

@@ -1,5 +1,5 @@
-// Iconos SVG convertidos a componentes React con SVGR (vite-plugin-svgr) en build.
-// Son decorativos por defecto (aria-hidden) y heredan color/tamaño del texto (currentColor, 1em).
+// SVG icons turned into React components with SVGR (vite-plugin-svgr) at build time.
+// Decorative by default (aria-hidden); they inherit text color/size (currentColor, 1em).
 import type { FunctionComponent, SVGProps } from 'react';
 import AlertSvg from './svg/alert.svg?react';
 import ArrowLeftSvg from './svg/arrow-left.svg?react';

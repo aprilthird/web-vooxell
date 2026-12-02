@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server';
-import { obtenerPool } from '@/server/db';
+import { getPool } from '@/server/db';
 
 export const dynamic = 'force-dynamic';
 
-/** GET /api/health — verifica que la app responde y que hay conexión con SQL Server. */
+/** GET /api/health — checks that the app responds and can reach SQL Server. */
 export async function GET() {
   try {
-    const pool = await obtenerPool();
+    const pool = await getPool();
     await pool.request().query('SELECT 1 AS ok');
-    return NextResponse.json({ estado: 'ok', baseDeDatos: 'ok' });
+    return NextResponse.json({ status: 'ok', database: 'ok' });
   } catch {
-    return NextResponse.json({ estado: 'degradado', baseDeDatos: 'sin conexión' }, { status: 503 });
+    return NextResponse.json({ status: 'degraded', database: 'unreachable' }, { status: 503 });
   }
 }

@@ -88,7 +88,7 @@ Ver [.env.example](.env.example). Las credenciales viven **sólo** en el servido
 `src/server/env.ts` las valida con zod e importa `server-only`, así que el build falla si un
 componente cliente intentara importarlas. `APP_USER` es el usuario fijo que se registra en la
 auditoría (no hay autenticación). Para probar el recálculo más rápido puedes bajar
-`RECALCULO_DURACION_MS` o forzar errores con `RECALCULO_PROBABILIDAD_FALLO=1`.
+`RECALCULATION_DURATION_MS` o forzar errores con `RECALCULATION_FAILURE_RATE=1`.
 
 ---
 
@@ -96,12 +96,12 @@ auditoría (no hay autenticación). Para probar el recálculo más rápido puede
 
 | Requisito                                                                        | Dónde                                                                                              |
 | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Listado con filtros (categoría, tipo, estado, vigencia) y paginación en servidor | `usp_promocion_listar` (OFFSET/FETCH + total) · `app/promociones/page.tsx`                         |
-| Crear/editar con formulario validado y parámetros por tipo                       | `components/formulario/FormularioPromocion.tsx` · `lib/esquema-promocion.ts`                       |
-| Control de concurrencia                                                          | `promocion.version ROWVERSION` · `usp_promocion_actualizar` · `PanelConflicto.tsx`                 |
-| Auditoría transaccional + historial en pantalla                                  | `usp_promocion_crear/actualizar` · `promocion_historial` · `promociones/[id]/HistorialCambios.tsx` |
-| Lanzar recálculo (botón + confirmación, devuelve id sin esperar)                 | `POST /api/recalculo` (202 + `after()`) · `server/recalculo/simulador.ts`                          |
-| Monitoreo casi en tiempo real, bloqueo de ejecuciones simultáneas, historial     | `GET /api/recalculo/[id]/eventos` (SSE) · `UX_recalculo_una_activa` · `recalculo/page.tsx`         |
+| Listado con filtros (categoría, tipo, estado, vigencia) y paginación en servidor | `usp_promocion_listar` (OFFSET/FETCH + total) · `app/promotions/page.tsx`                          |
+| Crear/editar con formulario validado y parámetros por tipo                       | `components/form/PromotionForm.tsx` · `lib/promotion-schema.ts`                                    |
+| Control de concurrencia                                                          | `promocion.version ROWVERSION` · `usp_promocion_actualizar` · `ConflictPanel.tsx`                  |
+| Auditoría transaccional + historial en pantalla                                  | `usp_promocion_crear/actualizar` · `promocion_historial` · `promotions/[id]/ChangeHistory.tsx`     |
+| Lanzar recálculo (botón + confirmación, devuelve id sin esperar)                 | `POST /api/recalculations` (202 + `after()`) · `server/recalculation/simulator.ts`                 |
+| Monitoreo casi en tiempo real, bloqueo de ejecuciones simultáneas, historial     | `GET /api/recalculations/[id]/events` (SSE) · `UX_recalculo_una_activa` · `recalculation/page.tsx` |
 | Kit como paquete aparte                                                          | `packages/ui-kit` (Button, StatusBadge, DataTable genérico, ProgressBar, iconos SVGR)              |
 | Seguridad, accesibilidad, standalone y ambientes                                 | ver "Decisiones técnicas"                                                                          |
 | Extras                                                                           | Vitest (kit + app) · Playwright e2e · Dockerfile + compose de un comando · SVGR                    |
@@ -109,6 +109,20 @@ auditoría (no hay autenticación). Para probar el recálculo más rápido puede
 ---
 
 ## Decisiones técnicas principales
+
+### Convención de idioma
+
+- **Capa SQL en español:** tablas, columnas, procedimientos, parámetros (`@vigente_desde`), las
+  claves del JSON `parametros` (`porcentaje`, `compraMinima`…) y los códigos guardados
+  (`PORCENTAJE`, `VIGENTE`, `EN_CURSO`).
+- **Código de la aplicación en inglés:** archivos, componentes, funciones, tipos, clases CSS,
+  comentarios, rutas (`/promotions`, `/recalculation`, `/api/recalculations`), parámetros de URL,
+  claves de los JSON de la API (`status`, `progress`, `code`, `message`) y pruebas.
+- **El puente** son los repositorios (`src/server/repositories/`): traducen filas y JSON de SQL
+  al dominio en inglés (`promotion-mappers.ts`, con pruebas propias). Los códigos de la BD se
+  usan tal cual como identificadores opacos, sin traducir, para no tener dos vocabularios del mismo dato.
+- **Textos visibles para el usuario en español** (etiquetas, validaciones, mensajes de la API
+  que se muestran en pantalla).
 
 ### Base de datos
 
@@ -153,17 +167,17 @@ campo.
 
 ### Ejecución asíncrona del recálculo (requisitos 5 y 6)
 
-- `POST /api/recalculo` llama a `usp_recalculo_iniciar`, que crea la ejecución en `PENDIENTE` y
+- `POST /api/recalculations` llama a `usp_recalculo_iniciar`, que crea la ejecución en `PENDIENTE` y
   responde **202 Accepted** con el id. El trabajo se agenda con `after()` de Next.js, que corre
   después de enviar la respuesta, así que la petición no espera los 60 s.
-- El **simulador** (`server/recalculo/simulador.ts`) avanza en 60 pasos de ~1 s, reporta progreso
+- El **simulador** (`server/recalculation/simulator.ts`) avanza en 60 pasos de ~1 s, reporta progreso
   y latido en la BD y decide al inicio, con probabilidad 0,2, si fallará y en qué paso. Sus
   dependencias (repositorio, reloj, azar) se inyectan para testearlo sin esperar ni usar SQL Server.
 - **La BD es la fuente de verdad del estado**, no la memoria del proceso. Por eso el monitoreo
   funciona con varias instancias, al recargar la página o desde otra pestaña.
-- **Monitoreo por SSE** (`/api/recalculo/[id]/eventos`): el stream consulta la BD cada segundo,
-  emite `progreso` sólo cuando hay cambios, `fin` al terminar y comentarios `ping` como
-  keep-alive. El cliente usa `EventSource` (reconexión automática) y lo cierra en `fin`.
+- **Monitoreo por SSE** (`/api/recalculations/[id]/events`): el stream consulta la BD cada segundo,
+  emite `progress` sólo cuando hay cambios, `done` al terminar y comentarios `ping` como
+  keep-alive. El cliente usa `EventSource` (reconexión automática) y lo cierra en `done`.
 - **Una sola ejecución a la vez**, con tres capas:
   1. UI: el botón se deshabilita y explica por qué.
   2. `sp_getapplock` serializa los inicios simultáneos.
@@ -214,7 +228,7 @@ campo.
 
 - `next.config.ts`: `output: 'standalone'`, `outputFileTracingRoot` en la raíz del monorepo,
   cabeceras de seguridad y ajustes de build por `APP_ENV` (`local` | `qa` | `production`).
-- `src/config/ambientes.ts`: configuración de **runtime** no secreta por ambiente (tamaño del
+- `src/config/environments.ts`: configuración de **runtime** no secreta por ambiente (tamaño del
   pool, intervalo de monitoreo, umbral de huérfanas, detalle de errores, página por defecto).
 - Scripts `build`, `build:qa` y `build:prod`. `Dockerfile` multi-stage que corre como usuario no
   root y trae healthcheck en `/api/health`.
@@ -250,7 +264,7 @@ modificarlas.
 
 ## Pruebas
 
-- **Unitarias (Vitest, 31):** componentes del kit, esquema zod (reglas por tipo y fechas),
+- **Unitarias (Vitest, 38):** componentes del kit, esquema zod (reglas por tipo y fechas), mapeo SQL ↔ dominio,
   simulador del recálculo (OK, fallo, interrupción, duración y tasa de fallos ~20%), filtros
   de URL, diff del historial y formato determinista de fechas.
 - **End-to-end (Playwright, 6):** filtros del listado, validación del formulario y cambio de

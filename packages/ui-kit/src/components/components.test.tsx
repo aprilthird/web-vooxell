@@ -7,7 +7,7 @@ import { ProgressBar } from './ProgressBar/ProgressBar';
 import { StatusBadge } from './StatusBadge/StatusBadge';
 
 describe('Button', () => {
-  it('es type="button" por defecto y responde al clic', async () => {
+  it('is type="button" by default and handles clicks', async () => {
     const onClick = vi.fn();
     render(<Button onClick={onClick}>Guardar</Button>);
     const button = screen.getByRole('button', { name: 'Guardar' });
@@ -16,7 +16,7 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it('en estado loading queda deshabilitado y con aria-busy', () => {
+  it('is disabled and aria-busy while loading', () => {
     render(<Button loading>Guardar</Button>);
     const button = screen.getByRole('button', { name: 'Guardar' });
     expect(button).toBeDisabled();
@@ -25,33 +25,33 @@ describe('Button', () => {
 });
 
 describe('StatusBadge', () => {
-  it('muestra el texto del estado (el color no es la única señal)', () => {
+  it('shows the status text (color is not the only signal)', () => {
     render(<StatusBadge label="En curso" tone="info" pulse />);
     expect(screen.getByText('En curso')).toBeInTheDocument();
   });
 });
 
 describe('DataTable', () => {
-  interface Fila {
+  interface Row {
     id: number;
-    nombre: string;
-    monto: number;
+    name: string;
+    amount: number;
   }
-  const columnas: DataTableColumn<Fila>[] = [
-    { id: 'nombre', header: 'Nombre', accessor: 'nombre', isRowHeader: true },
-    { id: 'monto', header: 'Monto', cell: (f) => `$${f.monto}`, align: 'end' },
+  const columns: DataTableColumn<Row>[] = [
+    { id: 'name', header: 'Nombre', accessor: 'name', isRowHeader: true },
+    { id: 'amount', header: 'Monto', cell: (r) => `$${r.amount}`, align: 'end' },
   ];
 
-  it('renderiza encabezados, filas y caption accesible', () => {
+  it('renders headers, rows and an accessible caption', () => {
     render(
       <DataTable
         caption="Ventas"
-        columns={columnas}
+        columns={columns}
         rows={[
-          { id: 1, nombre: 'Uno', monto: 10 },
-          { id: 2, nombre: 'Dos', monto: 20 },
+          { id: 1, name: 'Uno', amount: 10 },
+          { id: 2, name: 'Dos', amount: 20 },
         ]}
-        getRowKey={(f) => f.id}
+        getRowKey={(r) => r.id}
       />,
     );
     expect(screen.getByRole('table', { name: 'Ventas' })).toBeInTheDocument();
@@ -60,13 +60,13 @@ describe('DataTable', () => {
     expect(screen.getByText('$20')).toBeInTheDocument();
   });
 
-  it('muestra el mensaje de vacío', () => {
+  it('shows the empty message', () => {
     render(
       <DataTable
         caption="Ventas"
-        columns={columnas}
+        columns={columns}
         rows={[]}
-        getRowKey={(f) => f.id}
+        getRowKey={(r) => r.id}
         emptyMessage="Sin datos"
       />,
     );
@@ -75,7 +75,7 @@ describe('DataTable', () => {
 });
 
 describe('ProgressBar', () => {
-  it('expone el progreso con role=progressbar y lo acota a 0..100', () => {
+  it('exposes progress with role=progressbar and clamps it to 0..100', () => {
     render(<ProgressBar label="Progreso" value={140} />);
     const bar = screen.getByRole('progressbar', { name: 'Progreso' });
     expect(bar).toHaveAttribute('aria-valuenow', '100');

@@ -2,10 +2,10 @@
 
 import { useEffect } from 'react';
 import { Button } from '@vooxell/ui-kit';
-import { Aviso } from '@/components/Aviso';
+import { Notice } from '@/components/Notice';
 
-/** Límite de error de la app: p. ej. si SQL Server no está disponible. */
-export default function ErrorApp({
+/** App error boundary: e.g. when SQL Server is not available. */
+export default function AppError({
   error,
   reset,
 }: {
@@ -19,13 +19,13 @@ export default function ErrorApp({
   return (
     <div style={{ display: 'grid', gap: 16, maxWidth: 640 }}>
       <h1>Algo salió mal</h1>
-      <Aviso tono="error" role="alert" titulo="No fue posible cargar la información">
+      <Notice tone="error" role="alert" title="No fue posible cargar la información">
         <p>
           Verifica que la base de datos esté levantada (<code>docker compose up -d</code>) e intenta
           nuevamente.
         </p>
         {error.digest && <p>Referencia: {error.digest}</p>}
-      </Aviso>
+      </Notice>
       <div>
         <Button onClick={reset}>Reintentar</Button>
       </div>

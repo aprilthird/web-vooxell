@@ -1,40 +1,40 @@
 import { StatusBadge, type StatusTone } from '@vooxell/ui-kit';
 import {
-  ETIQUETA_ESTADO_RECALCULO,
-  ETIQUETA_VIGENCIA,
-  type EstadoRecalculo,
-  type Vigencia,
-} from '@/lib/dominio';
+  RECALCULATION_STATUS_LABEL,
+  VALIDITY_LABEL,
+  type RecalculationStatus,
+  type Validity,
+} from '@/lib/domain';
 
-const TONO_VIGENCIA: Record<Vigencia, StatusTone> = {
+const VALIDITY_TONE: Record<Validity, StatusTone> = {
   VIGENTE: 'success',
   PROXIMA: 'info',
   VENCIDA: 'neutral',
 };
 
-export const TONO_RECALCULO: Record<EstadoRecalculo, StatusTone> = {
+export const RECALCULATION_TONE: Record<RecalculationStatus, StatusTone> = {
   PENDIENTE: 'neutral',
   EN_CURSO: 'info',
   OK: 'success',
   ERROR: 'danger',
 };
 
-export function BadgeVigencia({ vigencia }: { vigencia: Vigencia }) {
-  return <StatusBadge tone={TONO_VIGENCIA[vigencia]} label={ETIQUETA_VIGENCIA[vigencia]} />;
+export function ValidityBadge({ validity }: { validity: Validity }) {
+  return <StatusBadge tone={VALIDITY_TONE[validity]} label={VALIDITY_LABEL[validity]} />;
 }
 
-export function BadgeActivo({ activo }: { activo: boolean }) {
+export function ActiveBadge({ active }: { active: boolean }) {
   return (
-    <StatusBadge tone={activo ? 'success' : 'warning'} label={activo ? 'Activa' : 'Inactiva'} />
+    <StatusBadge tone={active ? 'success' : 'warning'} label={active ? 'Activa' : 'Inactiva'} />
   );
 }
 
-export function BadgeRecalculo({ estado }: { estado: EstadoRecalculo }) {
+export function RecalculationBadge({ status }: { status: RecalculationStatus }) {
   return (
     <StatusBadge
-      tone={TONO_RECALCULO[estado]}
-      label={ETIQUETA_ESTADO_RECALCULO[estado]}
-      pulse={estado === 'EN_CURSO' || estado === 'PENDIENTE'}
+      tone={RECALCULATION_TONE[status]}
+      label={RECALCULATION_STATUS_LABEL[status]}
+      pulse={status === 'EN_CURSO' || status === 'PENDIENTE'}
     />
   );
 }

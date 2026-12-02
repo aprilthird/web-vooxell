@@ -5,23 +5,23 @@ import styles from './DataTable.module.scss';
 type Align = 'start' | 'center' | 'end';
 
 interface DataTableColumnBase {
-  /** Identificador único de la columna (se usa como key). */
+  /** Unique column identifier (used as the React key). */
   id: string;
   header: ReactNode;
   align?: Align;
-  /** Ancho CSS opcional, p. ej. "8rem". */
+  /** Optional CSS width, e.g. "8rem". */
   width?: string;
-  /** Marca la celda como encabezado de fila (<th scope="row">) para lectores de pantalla. */
+  /** Renders the cell as a row header (<th scope="row">) for screen readers. */
   isRowHeader?: boolean;
 }
 
-/** Columna que muestra directamente una propiedad de la fila. */
+/** Column that directly displays a property of the row. */
 interface DataTableAccessorColumn<T> extends DataTableColumnBase {
   accessor: keyof T & string;
   cell?: never;
 }
 
-/** Columna con render personalizado. */
+/** Column with a custom renderer. */
 interface DataTableCellColumn<T> extends DataTableColumnBase {
   cell: (row: T, rowIndex: number) => ReactNode;
   accessor?: never;
@@ -33,12 +33,12 @@ export interface DataTableProps<T> {
   columns: ReadonlyArray<DataTableColumn<T>>;
   rows: ReadonlyArray<T>;
   getRowKey: (row: T, rowIndex: number) => Key;
-  /** Título accesible de la tabla (obligatorio). */
+  /** Accessible table title (required). */
   caption: string;
-  /** Oculta visualmente el caption pero lo mantiene para lectores de pantalla. */
+  /** Visually hides the caption but keeps it for screen readers. */
   hideCaption?: boolean;
   emptyMessage?: ReactNode;
-  /** Atenúa la tabla y marca aria-busy mientras se cargan datos. */
+  /** Dims the table and sets aria-busy while data is loading. */
   busy?: boolean;
   className?: string;
 }
@@ -51,8 +51,8 @@ function renderCell<T>(column: DataTableColumn<T>, row: T, rowIndex: number): Re
 }
 
 /**
- * Tabla de datos genérica y tipada: las columnas se validan contra el tipo de fila
- * (`accessor` sólo acepta claves de T; `cell` recibe la fila tipada).
+ * Generic, typed data table: columns are checked against the row type
+ * (`accessor` only accepts keys of T; `cell` receives the typed row).
  */
 export function DataTable<T>({
   columns,
@@ -65,7 +65,7 @@ export function DataTable<T>({
   className,
 }: DataTableProps<T>) {
   return (
-    // Región desplazable enfocable: permite hacer scroll horizontal con teclado.
+    // Focusable scroll region: allows horizontal scrolling with the keyboard.
     <div
       className={cx(styles.wrapper, className)}
       role="region"

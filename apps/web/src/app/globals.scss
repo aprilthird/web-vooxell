@@ -1,4 +1,4 @@
-// Estilos globales mínimos. Los tokens (--vx-*) vienen del kit: @vooxell/ui-kit/styles.css
+// Minimal global styles. Tokens (--vx-*) come from the kit: @vooxell/ui-kit/styles.css
 
 *,
 *::before,
@@ -36,7 +36,7 @@ a {
   outline-offset: 2px;
 }
 
-// Ocultar visualmente pero mantener para lectores de pantalla
+// Visually hidden but still available to screen readers
 .sr-only {
   position: absolute;
   width: 1px;
@@ -49,8 +49,8 @@ a {
   border: 0;
 }
 
-// Enlace "saltar al contenido": visible sólo al recibir foco con teclado
-.saltar-contenido {
+// "Skip to content" link: only visible when it receives keyboard focus
+.skip-link {
   position: absolute;
   left: 16px;
   top: -100px;

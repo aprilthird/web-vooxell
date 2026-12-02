@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # -----------------------------------------------------------------------------
-# Imagen de la app Next.js (output: 'standalone'). Contexto de build: raíz del repo.
+# Next.js app image (output: 'standalone'). Build context: repository root.
 #   docker build -f apps/web/Dockerfile --build-arg APP_ENV=qa -t vooxell-web .
 # -----------------------------------------------------------------------------
 ARG NODE_VERSION=22.17.1
@@ -17,7 +17,7 @@ ARG APP_ENV=production
 ENV APP_ENV=${APP_ENV} \
     NEXT_TELEMETRY_DISABLED=1
 COPY . .
-# 1) Compila el kit (Vite, modo librería)  2) La app lo consume desde dist/ vía workspace
+# 1) Build the kit (Vite, library mode)  2) The app consumes it from dist/ through the workspace
 RUN npm run build:kit && npm run build --workspace @vooxell/web
 
 FROM node:${NODE_VERSION}-bookworm-slim AS runner
@@ -30,7 +30,7 @@ ENV NODE_ENV=production \
 RUN groupadd --system --gid 1001 nodejs \
  && useradd --system --uid 1001 --gid nodejs nextjs
 
-# El standalone respeta la estructura del monorepo (outputFileTracingRoot = raíz)
+# The standalone output keeps the monorepo layout (outputFileTracingRoot = root)
 COPY --from=build --chown=nextjs:nodejs /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /repo/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build --chown=nextjs:nodejs /repo/apps/web/public ./apps/web/public

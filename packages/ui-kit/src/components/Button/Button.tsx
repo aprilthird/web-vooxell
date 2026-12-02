@@ -12,16 +12,16 @@ export interface ButtonStyleOptions {
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonStyleOptions {
-  /** Muestra un indicador de carga, deshabilita el botón y marca aria-busy. */
+  /** Shows a loading indicator, disables the button and sets aria-busy. */
   loading?: boolean;
-  /** Icono antes del texto (decorativo). */
+  /** Icon before the text (decorative). */
   iconStart?: ReactNode;
   ref?: Ref<HTMLButtonElement>;
 }
 
 /**
- * Clases del botón para aplicarlas a otros elementos (p. ej. un <Link> de Next.js
- * que debe verse como botón pero seguir siendo un enlace semántico).
+ * Button classes to apply to other elements (e.g. a Next.js <Link> that must look
+ * like a button while remaining a semantic link).
  */
 export function buttonClassName({
   variant = 'primary',

@@ -1,7 +1,7 @@
 # -----------------------------------------------------------------------------
-#  docker compose up -d          -> base de datos + inicialización + aplicación
-#  docker compose up -d db db-init  -> sólo base de datos (para desarrollo local)
-#  Requiere un archivo .env en la raíz (copiar desde .env.example).
+#  docker compose up -d             -> database + initialization + application
+#  docker compose up -d db db-init  -> database only (for local development)
+#  Requires a .env file at the root (copy it from .env.example).
 # -----------------------------------------------------------------------------
 name: vooxell
 
@@ -12,7 +12,7 @@ services:
     environment:
       ACCEPT_EULA: 'Y'
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Copia .env.example a .env y define MSSQL_SA_PASSWORD}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Copy .env.example to .env and set MSSQL_SA_PASSWORD}
     ports:
       - '${DB_PORT:-1433}:1433'
     volumes:
@@ -29,7 +29,7 @@ services:
       start_period: 30s
     restart: unless-stopped
 
-  # Contenedor efímero: corre los scripts SQL en orden y termina.
+  # Ephemeral container: runs the SQL scripts in order and exits.
   db-init:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: vooxell-db-init
@@ -38,8 +38,8 @@ services:
         condition: service_healthy
     environment:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
-      APP_DB_USER: ${DB_USER:?Define DB_USER en .env}
-      APP_DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      APP_DB_USER: ${DB_USER:?Set DB_USER in .env}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       DB_HOST: db
     volumes:
       - ./database:/scripts:ro
@@ -66,8 +66,8 @@ services:
       DB_ENCRYPT: ${DB_ENCRYPT:-true}
       DB_TRUST_SERVER_CERTIFICATE: ${DB_TRUST_SERVER_CERTIFICATE:-true}
       APP_USER: ${APP_USER:-analista.demo@vooxell.test}
-      RECALCULO_DURACION_MS: ${RECALCULO_DURACION_MS:-60000}
-      RECALCULO_PROBABILIDAD_FALLO: ${RECALCULO_PROBABILIDAD_FALLO:-0.2}
+      RECALCULATION_DURATION_MS: ${RECALCULATION_DURATION_MS:-60000}
+      RECALCULATION_FAILURE_RATE: ${RECALCULATION_FAILURE_RATE:-0.2}
     ports:
       - '${APP_PORT:-3000}:3000'
     restart: unless-stopped

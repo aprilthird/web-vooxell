@@ -4,8 +4,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
 
-// Vite en modo librería: genera un único bundle ESM (dist/index.js) + dist/styles.css.
-// React y su runtime JSX quedan fuera del bundle (peerDependencies): la app aporta su copia.
+// Vite in library mode: emits a single ESM bundle (dist/index.js) + dist/styles.css.
+// React and its JSX runtime stay out of the bundle (peerDependencies): the app provides its copy.
 export default defineConfig({
   plugins: [
     react(),
@@ -19,7 +19,7 @@ export default defineConfig({
   ],
   css: {
     modules: {
-      // Prefijo estable para depurar; el hash evita colisiones con la app.
+      // Stable prefix for debugging; the hash avoids collisions with the app.
       generateScopedName: 'vx-[local]-[hash:base64:5]',
     },
   },

@@ -1,4 +1,4 @@
-// ESLint flat config del kit de componentes
+// ESLint flat config for the component kit
 import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';

@@ -5,10 +5,10 @@ import styles from './StatusBadge.module.scss';
 export type StatusTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 export interface StatusBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
-  /** Texto visible: el color nunca es la única señal del estado (WCAG 1.4.1). */
+  /** Visible text: color is never the only signal of the status (WCAG 1.4.1). */
   label: string;
   tone?: StatusTone;
-  /** Punto animado para estados "en progreso". */
+  /** Animated dot for "in progress" statuses. */
   pulse?: boolean;
   icon?: ReactNode;
 }

@@ -1,7 +1,7 @@
 {
   "name": "@vooxell/ui-kit",
   "version": "0.1.0",
-  "description": "Kit de componentes React (Button, StatusBadge, DataTable, ProgressBar, iconos SVG)",
+  "description": "React component kit (Button, StatusBadge, DataTable, ProgressBar, SVG icons)",
   "type": "module",
   "sideEffects": [
     "**/*.css"

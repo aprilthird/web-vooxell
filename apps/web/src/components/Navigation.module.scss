@@ -1,0 +1,27 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vx-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: var(--vx-radius-sm);
+  color: var(--vx-text-muted);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--vx-surface-2);
+    color: var(--vx-text);
+  }
+
+  &[aria-current='page'] {
+    background: var(--vx-tone-info-bg);
+    color: var(--vx-tone-info-fg);
+  }
+}

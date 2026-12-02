@@ -1,4 +1,4 @@
-// ESLint flat config (Next.js 16 expone sus reglas directamente como flat config)
+// ESLint flat config (Next.js 16 exposes its rules directly as flat config)
 import { defineConfig, globalIgnores } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
@@ -7,7 +7,7 @@ import prettier from 'eslint-config-prettier/flat';
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  prettier, // desactiva reglas de formato: de eso se encarga Prettier
+  prettier, // turns off formatting rules: Prettier owns formatting
   {
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',

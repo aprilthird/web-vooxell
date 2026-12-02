@@ -3,9 +3,9 @@ import type { StatusTone } from '../StatusBadge/StatusBadge';
 import styles from './ProgressBar.module.scss';
 
 export interface ProgressBarProps {
-  /** Valor entre 0 y 100. */
+  /** Value between 0 and 100. */
   value: number;
-  /** Nombre accesible de la barra. */
+  /** Accessible name of the bar. */
   label: string;
   tone?: Exclude<StatusTone, 'neutral'>;
   showValue?: boolean;

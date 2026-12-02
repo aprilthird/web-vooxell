@@ -1,18 +1,18 @@
 import 'server-only';
 import sql from 'mssql';
-import { configAmbiente } from '@/config/ambientes';
+import { environmentConfig } from '@/config/environments';
 import { env } from './env';
-import { traducirErrorSql } from './errores';
+import { translateSqlError } from './errors';
 
 /**
- * Pool de conexiones único por proceso. Se guarda en globalThis para que el
- * hot-reload de desarrollo no abra un pool nuevo en cada cambio de archivo.
+ * One connection pool per process. Kept on globalThis so development hot reload
+ * does not open a new pool on every file change.
  */
-const globalConPool = globalThis as typeof globalThis & {
+const globalWithPool = globalThis as typeof globalThis & {
   __vooxellPool?: Promise<sql.ConnectionPool>;
 };
 
-function crearPool(): Promise<sql.ConnectionPool> {
+function createPool(): Promise<sql.ConnectionPool> {
   const e = env();
   const pool = new sql.ConnectionPool({
     server: e.DB_SERVER,
@@ -20,65 +20,65 @@ function crearPool(): Promise<sql.ConnectionPool> {
     database: e.DB_NAME,
     user: e.DB_USER,
     password: e.DB_PASSWORD,
-    pool: { max: configAmbiente(e.APP_ENV).poolMaximo, min: 0, idleTimeoutMillis: 30_000 },
+    pool: { max: environmentConfig(e.APP_ENV).poolMax, min: 0, idleTimeoutMillis: 30_000 },
     options: {
       encrypt: e.DB_ENCRYPT,
       trustServerCertificate: e.DB_TRUST_SERVER_CERTIFICATE,
       appName: 'vooxell-web',
     },
   });
-  pool.on('error', (error) => console.error('[db] error en el pool', error));
+  pool.on('error', (error) => console.error('[db] pool error', error));
   return pool.connect();
 }
 
-export function obtenerPool(): Promise<sql.ConnectionPool> {
-  if (!globalConPool.__vooxellPool) {
-    globalConPool.__vooxellPool = crearPool().catch((error: unknown) => {
-      globalConPool.__vooxellPool = undefined; // permite reintentar en la próxima petición
+export function getPool(): Promise<sql.ConnectionPool> {
+  if (!globalWithPool.__vooxellPool) {
+    globalWithPool.__vooxellPool = createPool().catch((error: unknown) => {
+      globalWithPool.__vooxellPool = undefined; // allows retrying on the next request
       throw error;
     });
   }
-  return globalConPool.__vooxellPool;
+  return globalWithPool.__vooxellPool;
 }
 
-export type TipoSql = sql.ISqlType | (() => sql.ISqlType);
+export type SqlType = sql.ISqlType | (() => sql.ISqlType);
 
-export interface ParametroSp {
-  nombre: string;
-  tipo: TipoSql;
-  valor: unknown;
+export interface SpParameter {
+  name: string;
+  type: SqlType;
+  value: unknown;
 }
 
-/** Atajo para declarar parámetros tipados. */
-export const p = (nombre: string, tipo: TipoSql, valor: unknown): ParametroSp => ({
-  nombre,
-  tipo,
-  valor,
+/** Shorthand to declare typed SP parameters (names match the SQL @parameters). */
+export const param = (name: string, type: SqlType, value: unknown): SpParameter => ({
+  name,
+  type,
+  value,
 });
 
 /**
- * Ejecuta un procedimiento almacenado. Todos los valores viajan como parámetros
- * tipados (TDS RPC), nunca concatenados en el SQL: no hay superficie de inyección.
+ * Executes a stored procedure. Every value travels as a typed parameter (TDS RPC),
+ * never concatenated into SQL: there is no injection surface.
  */
-export async function ejecutarSp(
-  procedimiento: string,
-  parametros: ParametroSp[] = [],
+export async function executeSp(
+  procedure: string,
+  parameters: SpParameter[] = [],
 ): Promise<sql.IProcedureResult<unknown>> {
-  const pool = await obtenerPool();
+  const pool = await getPool();
   const request = pool.request();
-  for (const parametro of parametros) {
-    request.input(parametro.nombre, parametro.tipo, parametro.valor);
+  for (const parameter of parameters) {
+    request.input(parameter.name, parameter.type, parameter.value);
   }
   try {
-    return await request.execute(procedimiento);
+    return await request.execute(procedure);
   } catch (error) {
-    throw traducirErrorSql(error);
+    throw translateSqlError(error);
   }
 }
 
-/** Devuelve el result set N como arreglo de filas tipadas (vacío si no existe). */
-export function filas<T>(resultado: sql.IProcedureResult<unknown>, indice = 0): T[] {
-  return (resultado.recordsets as unknown as T[][])[indice] ?? [];
+/** Returns result set N as an array of typed rows (empty if it does not exist). */
+export function rowsOf<T>(result: sql.IProcedureResult<unknown>, index = 0): T[] {
+  return (result.recordsets as unknown as T[][])[index] ?? [];
 }
 
 export { sql };
